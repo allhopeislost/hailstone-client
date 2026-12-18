@@ -198,6 +198,7 @@ std::vector<LightSource> particle_lights(const ParticleSystem& particles,
     // index their centres in 12-unit cells. Keep the earliest match even across a cell boundary.
     std::vector<std::size_t> heads;
     constexpr float reach = 12.0f;
+    constexpr float min_emission_factor = 1.0f / 64.0f; // a thinned emitter counts at most 64-fold
     auto cell = [](glm::vec3 p) {
         glm::uvec3 xyz;
         for (int i = 0; i < 3; ++i)
@@ -255,6 +256,9 @@ std::vector<LightSource> particle_lights(const ParticleSystem& particles,
         g.color /= g.weight;
         g.spread = std::sqrt(std::max(distance2 / g.weight - glm::dot(g.position, g.position), 0.0f));
         g.position += origin;
+        // A far camera thins the emission (Emitter::emission_factor); the glow lights as the full effect would, so a
+        // few sparks do not flicker it between dim and bright.
+        g.weight /= std::clamp(e.emission_factor, min_emission_factor, 1.0f);
         if (heads.empty() && glows.size() == 24) {
             heads.resize(std::bit_ceil(particles.emitters().size() * 2));
             for (std::size_t i = 0; i < glows.size(); ++i) link(i);

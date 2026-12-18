@@ -91,7 +91,8 @@ using ParticleTextureColor = std::function<std::optional<glm::vec3>(const std::s
 
 // Each glowing emitter's drawable particles as one light at their centre, including those outside the view.
 // Weighted by opacity and size (sparks under 3 units count less), coloured by their tint times the current sprite's
-// colour, as bright as there are particles to see (full at 6 particles' weight), reaching
+// colour, as bright as there are particles to see (full at 6 particles' weight; an emitter a far camera thins out
+// counts as if at full emission, Emitter::emission_factor), reaching
 // 40 to 100 units as they spread. Emitters within 12 units of each other merge (an effect is several emitters). The
 // `max` strongest near the camera, or brightest when no camera is supplied.
 std::vector<LightSource> particle_lights(const ParticleSystem& particles,

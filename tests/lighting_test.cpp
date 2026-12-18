@@ -946,6 +946,39 @@ TEST_CASE("particle lights: the glowing emitters, merged when close, by their ti
     CHECK(game::particle_lights(ps, tint, 0).empty());
 }
 
+TEST_CASE("particle lights: a far camera's thinned emission lights as the full effect") {
+    assets::EmitterDefinition d;
+    d.texture = "sparkle.dds";
+    d.additive = 1;
+    d.duration = -5.0f;
+    d.initial_count = 2; // under 16: the burst is never thinned, only the ticks
+    d.capacity = 6400;   // the ticks' floor 16 / 6398
+    d.width = 4.0f;
+    d.height_start = 1.0f;
+    d.reduce_distance = 10.0f;
+    auto glow = [&](std::optional<glm::vec3> viewer) {
+        game::ParticleSystem ps({{}, d});
+        ps.set_viewer(viewer);
+        game::SpellEmitterRequest r;
+        r.emitter = 1;
+        ps.create(r);
+        ps.update(0.01f, {});
+        REQUIRE(ps.emitters().size() == 1);
+        REQUIRE(ps.emitters()[0].particles.size() == 2);
+        const auto lights = game::particle_lights(ps, {}, 1);
+        REQUIRE(lights.size() == 1);
+        return std::pair{ps.emitters()[0].emission_factor, lights[0].color.r};
+    };
+    const auto [near_factor, near_light] = glow(glm::vec3(0.0f));
+    const auto [far_factor, far_light] = glow(glm::vec3(1000.0f, 0.0f, 0.0f));
+    CHECK(near_factor == 1.0f);
+    CHECK(far_factor == doctest::Approx(0.01f));
+    // The same two sparks: at most a third near (their own weight of 6), full far (counted as the hundredfold
+    // emission).
+    CHECK(near_light > 0.0f);
+    CHECK(far_light >= 3.0f * near_light - 1e-4f);
+}
+
 TEST_CASE("particle lights: hidden and collapsed sprites contribute no tint, centre, spread or light slot") {
     assets::EmitterDefinition d;
     d.additive = 1;

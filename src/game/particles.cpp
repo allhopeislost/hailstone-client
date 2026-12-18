@@ -581,6 +581,7 @@ void ParticleSystem::update(float dt, const AttachmentFn& attachment) {
             } else if (elapsed >= 0.0) {
                 const std::int32_t target = trunc_int(elapsed * e.counts.rate);
                 const float distance = viewer_ ? glm::distance(*viewer_, e.origin) : 0.0f;
+                e.emission_factor = emission_distance_factor(d.reduce_distance, e.counts.floor_tick, distance);
                 if (e.emitted < 0) {
                     const float f = emission_distance_factor(d.reduce_distance, e.counts.floor_initial, distance);
                     spawn(e, trunc_int(static_cast<double>(d.initial_count) * f), offset_scale);
@@ -588,9 +589,8 @@ void ParticleSystem::update(float dt, const AttachmentFn& attachment) {
                     e.burst_held = false;
                 }
                 if (e.emitted < target) {
-                    const float f = emission_distance_factor(d.reduce_distance, e.counts.floor_tick, distance);
                     const std::int32_t batch = trunc_int(static_cast<double>(d.per_tick) * (target - e.emitted));
-                    const std::int32_t n = trunc_int(static_cast<double>(batch) * f);
+                    const std::int32_t n = trunc_int(static_cast<double>(batch) * e.emission_factor);
                     if (n > 0) {
                         spawn(e, n, offset_scale);
                         e.emitted = target;

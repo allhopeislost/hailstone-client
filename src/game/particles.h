@@ -248,6 +248,9 @@ struct Emitter {
     bool burst_held = false;
     // The last scales and alpha its attachment gave, kept while held so what it emitted keeps its look.
     float held_size_scale = 1.0f, held_offset_scale = 1.0f, held_alpha = 1.0f;
+    // Hailstone: the ticks' distance factor (emission_distance_factor) of its last emitting update, so the modern glow
+    // (game::particle_lights) can light as the full effect does when a far camera thins the particles out.
+    float emission_factor = 1.0f;
     std::uint32_t spawn_index = 0; // +0x14
     std::vector<Particle> particles;
 };
