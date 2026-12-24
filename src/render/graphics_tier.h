@@ -3,8 +3,8 @@
 // Graphics settings for the computer Hailstone runs on (docs/graphics.md "Detected settings"). At the first start the
 // GPU and the CPU are sorted into a tier, and a tier below High writes the Options window's matching quality preset
 // (ui/modern/options.lua PRESETS) and a few more of the costlier settings into hailstone.ini, so a weak machine does
-// not start with everything at its highest. Kept apart from Vulkan (render/vk_context.cpp fills GpuProfile) so the
-// thresholds are tested.
+// not start with everything at its highest. High writes the anti-aliasing alone (SMAA). Kept apart from Vulkan
+// (render/vk_context.cpp fills GpuProfile) so the thresholds are tested.
 //
 // The thresholds are a heuristic, not a measurement: Options > Graphics' "Detect" applies the tier again, and the
 // preset or any setting can be changed as before.
@@ -48,7 +48,7 @@ struct TierSetting {
 };
 
 // The hailstone.ini keys a tier decides, each with the tier's value; an empty value is the built-in default (High has
-// every one at its default or kept, so later changes to the defaults reach it).
+// every one but the anti-aliasing at its default or kept, so later changes to the defaults reach it).
 std::span<const TierSetting> graphics_tier_settings(GraphicsTier tier);
 
 // Writes the tier's settings: each key with a value is set, each without is erased (its default), a kept one is left.

@@ -1,6 +1,7 @@
 #include <doctest/doctest.h>
 
 #include "core/config.h"
+#include "app/anti_aliasing_option.h"
 #include "render/graphics_tier.h"
 
 #include <cstdint>
@@ -58,7 +59,7 @@ TEST_CASE("graphics tier: names round-trip") {
     CHECK_FALSE(parse_graphics_tier("ultra"));
 }
 
-TEST_CASE("graphics tier: every tier decides the same keys, and High leaves each to its default") {
+TEST_CASE("graphics tier: every tier decides the same keys; High leaves all but the anti-aliasing to the default") {
     const auto low = graphics_tier_settings(GraphicsTier::Low);
     const auto medium = graphics_tier_settings(GraphicsTier::Medium);
     const auto high = graphics_tier_settings(GraphicsTier::High);
@@ -68,16 +69,22 @@ TEST_CASE("graphics tier: every tier decides the same keys, and High leaves each
         CHECK(low[i].key == medium[i].key);
         CHECK(low[i].key == high[i].key);
         CHECK_FALSE(low[i].keep); // Low decides every key: set, or its default
-        CHECK(high[i].value.empty());
+        const bool anti_aliasing = high[i].key == "display.msaa" || high[i].key == "display.smaa";
+        CHECK(high[i].value.empty() == !anti_aliasing);
     }
 }
 
 TEST_CASE("graphics tier: Low and Medium match the Options window's presets") {
-    // ui/modern/options.lua PRESETS, as display_option reads them back: shadow size, samples, AO, blur, view distance.
+    // ui/modern/options.lua PRESETS, as display_option reads them back: shadow size, anti-aliasing, AO, blur, view
+    // distance.
+    const auto anti_aliasing = [](const Config& config) {
+        return app::anti_aliasing_choice(config.get_int("display.msaa", 4),
+                                         *parse_smaa_preset(config.get_string("display.smaa", "off")));
+    };
     Config c;
     apply_graphics_tier(c, GraphicsTier::Low);
     CHECK(c.get_int("display.shadows", -1) == 0);
-    CHECK(c.get_int("display.msaa", -1) == 1);
+    CHECK(anti_aliasing(c) == 0); // Off
     CHECK_FALSE(c.get_bool("display.ao", true));
     CHECK_FALSE(c.get_bool("display.distance_blur", true));
     CHECK(c.get_float("display.view_distance", 0) == doctest::Approx(1.5f));
@@ -85,14 +92,17 @@ TEST_CASE("graphics tier: Low and Medium match the Options window's presets") {
 
     apply_graphics_tier(c, GraphicsTier::Medium);
     CHECK(c.get_int("display.shadows", -1) == 1024);
-    CHECK(c.get_int("display.msaa", -1) == 2);
+    CHECK(anti_aliasing(c) == app::kSmaaChoice);
     CHECK_FALSE(c.get_bool("display.ao", true));
     CHECK_FALSE(c.get("display.distance_blur")); // its default, on
     CHECK(c.get_float("display.view_distance", 0) == doctest::Approx(2.0f));
 
     apply_graphics_tier(c, GraphicsTier::High);
     for (const TierSetting& s : graphics_tier_settings(GraphicsTier::High))
-        if (!s.keep) CHECK_FALSE(c.get(s.key)); // the kept ones (upscaler, frame generation, lighting) stay as Low left them
+        if (!s.keep && s.value.empty()) CHECK_FALSE(c.get(s.key)); // (the kept ones stay as Low left them)
+    CHECK(anti_aliasing(c) == app::kSmaaChoice);
+    apply_graphics_tier(c, GraphicsTier::Low); // SMAA goes again
+    CHECK(anti_aliasing(c) == 0);
 }
 
 TEST_CASE("graphics tier: Low turns upscaling and frame generation off; Medium and High keep the player's") {
@@ -144,13 +154,13 @@ TEST_CASE("graphics tier: the first start applies the tier to a new install only
         CHECK(c.get_string(kGraphicsTierKey) == "low");
         CHECK_FALSE(c.get("display.shadows"));
     }
-    SUBCASE("a High computer writes nothing but the tier") {
+    SUBCASE("a High computer writes nothing but the tier and SMAA") {
         Config c;
         REQUIRE(first_start_graphics(c, gpu(GpuKind::Discrete, 12 * kGiB)));
-        const auto entries = c.entries();
-        REQUIRE(entries.size() == 1);
-        CHECK(entries[0].first == kGraphicsTierKey);
-        CHECK(entries[0].second == "high");
+        CHECK(c.entries().size() == 3);
+        CHECK(c.get_string(kGraphicsTierKey) == "high");
+        CHECK(c.get_string("display.msaa") == "1");
+        CHECK(c.get_string("display.smaa") == "high");
     }
 }
 

@@ -901,12 +901,13 @@ local function gameFiles()
 end
 
 -- ---------------------------------------------------------------- Graphics
--- Quality presets: each sets the costlier settings together; "Custom" when the settings match none.
+-- Quality presets: each sets the costlier settings together; "Custom" when the settings match none. msaa is the
+-- Anti-aliasing choice: 0 Off, 3 SMAA, far cheaper than MSAA (docs/graphics.md "SMAA").
 local PRESETS = {
   { name = "Low", shadows = 0, light_shadows = 0, msaa = 0, ao = 0, distance_blur = 0, view_distance = 2 },
-  { name = "Medium", shadows = 1, light_shadows = 4, msaa = 1, ao = 0, distance_blur = 1, view_distance = 4 },
-  { name = "High", shadows = 2, light_shadows = 8, msaa = 2, ao = 1, distance_blur = 1, view_distance = 6 },
-  { name = "Ultra", shadows = 3, light_shadows = 8, msaa = 2, ao = 1, distance_blur = 1, view_distance = 12 },
+  { name = "Medium", shadows = 1, light_shadows = 4, msaa = 3, ao = 0, distance_blur = 1, view_distance = 4 },
+  { name = "High", shadows = 2, light_shadows = 8, msaa = 3, ao = 1, distance_blur = 1, view_distance = 6 },
+  { name = "Ultra", shadows = 3, light_shadows = 8, msaa = 3, ao = 1, distance_blur = 1, view_distance = 12 },
 }
 local PRESET_KEYS = { "shadows", "light_shadows", "msaa", "ao", "distance_blur", "view_distance" }
 

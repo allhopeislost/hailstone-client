@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Graphics: the quality presets Medium, High and Ultra now use SMAA instead of 2x or 4x MSAA, and so do new installs on a computer that gets Medium or High. SMAA takes far less of the graphics card. Your own settings stay as they are until you pick a preset or press Detect. Until then settings with MSAA show as Custom in the Options window, no longer as Medium, High or Ultra. MSAA is still there under Anti-aliasing; it keeps very thin lines steadier.
 - Chat: switching to a tab with many lines no longer makes the game stutter. The lines were laid out all at once, and once more a frame later; now only those in view are. Resizing a chat window is lighter too.
 - Scripts and add-ons: a window can be kept between refreshes now while it shows an add-on's data. `hailstone.ui_function(name, fn, { keep = 0.25 })` says that an answer may be shown for that many seconds (0.05 to 5) before the window that calls `hs.Plugin("<script>").<name>()` asks again. Without it, such a window draws on every refresh as before.
 - Steadier frames: with a frame cap, a frame that also refreshes the interface is presented on time instead of a few milliseconds late.

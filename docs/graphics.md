@@ -4774,7 +4774,7 @@ GPU in use and the CPU are sorted into a tier:
 | Under 6 threads | Medium at most |
 
 Low and Medium are the Options window's presets of those names under Graphics & Display plus a few costlier settings. High
-leaves all at default, so never picks Ultra.
+leaves all at default but the anti-aliasing, which is SMAA as on Medium, so never picks Ultra.
 
 Low also sets classic lighting and no radial flora, and turns upscaling and frame generation off (their default), so
 Detect turns off an FSR 3.1 the player picked: each costs a fixed share of the frame at output size, and on integrated
@@ -4784,7 +4784,8 @@ Options > Graphics & Display notes that FSR 3.1 and frame generation are slow.
 | Key | Low | Medium |
 |---|---|---|
 | `display.shadows` | 0 | 1024 |
-| `display.msaa` | 1 | 2 |
+| `display.msaa` | 1 | 1 |
+| `display.smaa` | off | high |
 | `display.ao` | 0 | 0 |
 | `display.distance_blur` | 0 | (default) |
 | `display.view_distance` | 1.5 | 2.0 |
